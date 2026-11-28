@@ -50,6 +50,7 @@ public:
 	Camera* getActiveCamera();
 
 	void addLight(const Light& light);
+	void addLight(const PointLight& light);
 	void removeLight(unsigned int index);
 	void updateLight(unsigned int index, const Light& light);
 

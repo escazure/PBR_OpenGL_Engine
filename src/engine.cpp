@@ -103,6 +103,11 @@ void Engine::addLight(const Light& light){
 	_lightsDirty = true;
 }
 
+void Engine::addLight(const PointLight& light){
+	_lights.push_back(Light(light.position, light.color, light.luminousFlux / (4.0f * glm::pi<float>()), -1.0f, LightType::Point));
+	_lightsDirty = true;
+}
+
 void Engine::updateLight(unsigned int index, const Light& light){
 	_lights[index] = light;
 	_lightsDirty = true;
@@ -151,8 +156,7 @@ void Engine::setActiveCamera(Camera* camera){
 }
 
 Camera* Engine::getActiveCamera(){
-	if(_activeCamera)
-		return _activeCamera;
+	if(_activeCamera) return _activeCamera;
 
 	Logger::Warning("Engine::getActiveCamera", "Active camera not set.");
 	return nullptr;

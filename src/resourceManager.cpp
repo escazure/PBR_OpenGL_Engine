@@ -18,6 +18,10 @@ std::unordered_map<std::string, std::unique_ptr<Texture>> ResourceManager::_text
 
 bool ResourceManager::_measureLoadingTime;
 
+void clearFaces(const std::vector<void*>& faces){
+	std::ranges::for_each(faces, [](auto ptr){ if(ptr) stbi_image_free(ptr); });
+}
+
 Model* ResourceManager::LoadModel(const std::string& modelName, const std::string& objPath, const std::string& mtlPath){
 	Utils::Timer timer;
 	auto it = _models.find(modelName);
@@ -199,7 +203,7 @@ Texture* ResourceManager::LoadTexture(const std::string& textureName, const std:
     		std::string errorDetails = failureReason ? failureReason : "Unknown error";
 
 			Logger::Error("ResourceManager::LoadTexture", "Failed to load " + std::string(isHDR ? "HDR" : "") + " texture image from path '" + texturePaths[i] + "' | Reason: " + errorDetails);
-			for(auto ptr : rawFaces) if(ptr) stbi_image_free(ptr);
+			clearFaces(rawFaces);
 			return nullptr;
 		}
 		
@@ -212,7 +216,7 @@ Texture* ResourceManager::LoadTexture(const std::string& textureName, const std:
 		if(w != width || h != height || c != channels){
 			Logger::Error("ResouceManager::LoadTexture", "Cubemap faces must have identical dimensions and channels counts.");
 			
-			for(auto ptr : rawFaces) if(ptr) stbi_image_free(ptr);
+			clearFaces(rawFaces);
 			return nullptr;
 		}
 	}
@@ -224,7 +228,7 @@ Texture* ResourceManager::LoadTexture(const std::string& textureName, const std:
 		case 4: internalFormat = isHDR ? GL_RGBA16F : GL_RGBA8; break;
 		default: 
 			Logger::Error("ResourceManager::LoadTexture", "Unsupported number of image channels.");
-			for(auto ptr : rawFaces) if(ptr) stbi_image_free(ptr);
+			clearFaces(rawFaces);
 			return nullptr;
 	}
 
@@ -234,7 +238,7 @@ Texture* ResourceManager::LoadTexture(const std::string& textureName, const std:
 	texture->setWrap(GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE);
 	texture->setFilter(GL_LINEAR, GL_LINEAR);
 
-	for(auto ptr: rawFaces) if(ptr) stbi_image_free(ptr);
+	clearFaces(rawFaces);
 	
 	Texture* ptr = texture.get();
 	_textures.emplace(textureName, std::move(texture));

@@ -1,12 +1,13 @@
 #include "utils.h"
 #include <cctype>
 #include <chrono>
+#include <algorithm>
 
 std::string Utils::toLower(const std::string& input){
 	std::string result = input; // Reserve exact same size
-	for(char& c : result){
-		c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-	}
+	std::ranges::transform(result, result.begin(), [](unsigned char c){
+		return static_cast<char>(std::tolower(c));
+	});
 	return result; 
 }
 

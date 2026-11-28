@@ -7,6 +7,19 @@ enum class LightType {
 	Point = 1
 };
 
+struct PointLight {
+	glm::vec3 position;
+	glm::vec3 color;
+
+	float luminousFlux;
+
+	PointLight(glm::vec3 pos, glm::vec3 col, float lFlux){
+		position = pos;
+		color = col;
+		luminousFlux = lFlux;
+	}
+};
+
 struct Light {
 	glm::vec4 position;
 	glm::vec4 color;
